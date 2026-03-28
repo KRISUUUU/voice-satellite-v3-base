@@ -1,0 +1,67 @@
+# ──────────────────────────────────────────────────────────────
+# 40_voice_assist.yaml – Voice assistant pipeline orchestration
+# ──────────────────────────────────────────────────────────────
+# Wake word detection is handled externally by micro_wake_word
+# (41_wake_words.yaml), so use_wake_word is false here.
+# All state transitions go through scripts in 80_state_machine.
+# ──────────────────────────────────────────────────────────────
+
+voice_assistant:
+  id: va
+  microphone: mic_i2s
+  media_player: voice_media_player
+  use_wake_word: false
+  noise_suppression_level: 2
+  auto_gain: 31dBFS
+  volume_multiplier: 2.0
+
+  # ── Pipeline callbacks → state transitions ─────────────────
+
+  on_listening:
+    - script.execute:
+        id: set_voice_state
+        state: 3  # LISTENING
+
+  on_stt_vad_end:
+    - script.execute:
+        id: set_voice_state
+        state: 4  # PROCESSING
+
+  on_tts_start:
+    - script.execute:
+        id: set_voice_state
+        state: 5  # RESPONDING
+
+  on_end:
+    - script.execute:
+        id: handle_pipeline_end
+
+  on_error:
+    - if:
+        condition:
+          # Ignore "wake-word-timeout" (not an actual error)
+          lambda: 'return code != "wake-word-timeout";'
+        then:
+          - script.execute:
+              id: handle_error_recovery
+
+  # ── Client connection management ───────────────────────────
+
+  on_client_connected:
+    - lambda: ESP_LOGI("voice", "Home Assistant API connected");
+    - script.execute:
+        id: set_voice_state
+        state: 2  # IDLE
+    - if:
+        condition:
+          switch.is_off: mute_switch
+        then:
+          - micro_wake_word.start:
+
+  on_client_disconnected:
+    - lambda: ESP_LOGI("voice", "Home Assistant API disconnected");
+    - micro_wake_word.stop:
+    - voice_assistant.stop:
+    - script.execute:
+        id: set_voice_state
+        state: 1  # DISCONNECTED

@@ -1,0 +1,22 @@
+name: esphome-validate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Basic repository check
+        run: |
+          test -f voice_satellite_v3.yaml
+          test -f README.md
+          test -f AGENTS.md
+          test -d packages
+          test -d docs

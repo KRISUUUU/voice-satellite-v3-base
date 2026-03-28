@@ -1,0 +1,27 @@
+# ──────────────────────────────────────────────────────────────
+# 50_led_ring.yaml – WS2812 LED ring driven by voice state
+# ──────────────────────────────────────────────────────────────
+# The LED ring displays the current voice state via the
+# "Voice State" addressable_lambda effect.  The actual
+# rendering logic lives in include/led_renderer.cpp, keeping
+# the lambda minimal.
+#
+# LED initialization (on_boot) is in 00_base.yaml to avoid
+# merge conflicts with the esphome: section.
+# ──────────────────────────────────────────────────────────────
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_ring
+    name: "${friendly_name} LED Ring"
+    pin: GPIO21
+    num_leds: 12
+    rgb_order: GRB
+    chipset: WS2812
+    default_transition_length: 0ms
+    effects:
+      - addressable_lambda:
+          name: "Voice State"
+          update_interval: 30ms
+          lambda: |-
+            voice_satellite::render_leds(it, id(current_voice_state), millis());

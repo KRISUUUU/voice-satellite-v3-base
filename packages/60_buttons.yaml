@@ -1,0 +1,43 @@
+# ──────────────────────────────────────────────────────────────
+# 60_buttons.yaml – Mute switch, manual assistant start, restart
+# ──────────────────────────────────────────────────────────────
+
+switch:
+  - platform: template
+    name: "${friendly_name} Mute"
+    id: mute_switch
+    icon: "mdi:microphone-off"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - micro_wake_word.stop:
+      - voice_assistant.stop:
+      - script.execute:
+          id: set_voice_state
+          state: 6  # MUTED
+    on_turn_off:
+      - script.execute:
+          id: set_voice_state
+          state: 2  # IDLE
+      - micro_wake_word.start:
+
+button:
+  - platform: restart
+    name: "${friendly_name} Restart"
+    entity_category: config
+
+  - platform: template
+    name: "${friendly_name} Start Assistant"
+    icon: "mdi:microphone-message"
+    on_press:
+      - if:
+          condition:
+            and:
+              - switch.is_off: mute_switch
+              - lambda: 'return id(current_voice_state) == voice_satellite::STATE_IDLE;'
+          then:
+            - micro_wake_word.stop:
+            - script.execute:
+                id: set_voice_state
+                state: 3  # LISTENING
+            - voice_assistant.start:

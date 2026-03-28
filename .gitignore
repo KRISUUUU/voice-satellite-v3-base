@@ -1,0 +1,25 @@
+# ESPHome / Home Assistant
+secrets.yaml
+*.secrets.yaml
+.esphome/
+build/
+.pioenvs/
+.piolibdeps/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+
+# Audio exports / generated assets
+sounds/generated/

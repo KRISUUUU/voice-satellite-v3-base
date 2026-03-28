@@ -1,0 +1,27 @@
+# ──────────────────────────────────────────────────────────────
+# 00_base.yaml – ESPHome project metadata and shared includes
+# ──────────────────────────────────────────────────────────────
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: "2025.6.0"
+  project:
+    name: "krisuuuu.voice_satellite_v3"
+    version: "1.0.0"
+  # Include the entire include/ directory so both .h and .cpp
+  # files are copied into the build and compiled.
+  includes:
+    - include/
+  on_boot:
+    - priority: 800
+      then:
+        # Start the LED state-driven effect as early as possible.
+        - light.turn_on:
+            id: led_ring
+            effect: "Voice State"
+            brightness: 100%
+    - priority: 600
+      then:
+        - lambda: |-
+            ESP_LOGI("voice", "Boot: state = BOOTING");

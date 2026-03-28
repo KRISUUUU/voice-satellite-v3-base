@@ -1,0 +1,39 @@
+# ──────────────────────────────────────────────────────────────
+# 70_diagnostics.yaml – Monitoring sensors exposed to HA
+# ──────────────────────────────────────────────────────────────
+
+sensor:
+  - platform: wifi_signal
+    name: "${friendly_name} WiFi Signal"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "${friendly_name} Uptime"
+    update_interval: 300s
+    entity_category: diagnostic
+
+  - platform: internal_temperature
+    name: "${friendly_name} CPU Temperature"
+    update_interval: 60s
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "${friendly_name} IP Address"
+      entity_category: diagnostic
+    ssid:
+      name: "${friendly_name} Connected SSID"
+      entity_category: diagnostic
+
+  # Expose the current voice state as a readable text sensor
+  - platform: template
+    name: "${friendly_name} Voice State"
+    id: voice_state_text
+    icon: "mdi:state-machine"
+    entity_category: diagnostic
+    lambda: |-
+      return {voice_satellite::to_string(
+        static_cast<voice_satellite::VoiceState>(id(current_voice_state)))};
+    update_interval: 1s

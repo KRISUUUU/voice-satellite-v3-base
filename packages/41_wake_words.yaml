@@ -1,0 +1,48 @@
+# ──────────────────────────────────────────────────────────────
+# 41_wake_words.yaml – Micro wake word with two models
+# ──────────────────────────────────────────────────────────────
+# Each model has its own on_wake_word_detected trigger so we
+# can forward the correct wake word name to Home Assistant.
+#
+# In Home Assistant → Settings → Voice assistants, configure
+# two Assist pipelines and associate each with a wake word to
+# enable multi-wake-word / multi-pipeline routing.
+# ──────────────────────────────────────────────────────────────
+
+micro_wake_word:
+  id: mww
+  microphone: mic_i2s
+  models:
+    # ── Wake word 1 ────────────────────────────────────────
+    - model: okay_nabu
+      on_wake_word_detected:
+        - if:
+            condition:
+              switch.is_off: mute_switch
+            then:
+              - micro_wake_word.stop:
+              - script.execute:
+                  id: set_voice_state
+                  state: 3  # LISTENING
+              - speaker.play_audio_file:
+                  id: announcement_input
+                  file: wake_beep
+              - voice_assistant.start:
+                  wake_word: "okay_nabu"
+
+    # ── Wake word 2 ────────────────────────────────────────
+    - model: hey_jarvis
+      on_wake_word_detected:
+        - if:
+            condition:
+              switch.is_off: mute_switch
+            then:
+              - micro_wake_word.stop:
+              - script.execute:
+                  id: set_voice_state
+                  state: 3  # LISTENING
+              - speaker.play_audio_file:
+                  id: announcement_input
+                  file: wake_beep
+              - voice_assistant.start:
+                  wake_word: "hey_jarvis"

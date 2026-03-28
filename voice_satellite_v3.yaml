@@ -1,0 +1,30 @@
+# ══════════════════════════════════════════════════════════════
+# ESP32-S3 Voice Satellite v3 – main configuration
+# ══════════════════════════════════════════════════════════════
+# This file defines device-level substitutions and pulls in
+# all modular packages.  Configuration details live in the
+# packages/ directory; complex logic lives in include/.
+#
+# Before first build:
+#   1. Copy secrets.yaml.example → secrets.yaml
+#   2. Fill in wifi_ssid, wifi_password, api_key, ota_password, ap_password
+#   3. Ensure sounds/wake_word_triggered.flac is present
+#   4. Run: esphome run voice_satellite_v3.yaml
+# ══════════════════════════════════════════════════════════════
+
+substitutions:
+  name: "voice-satellite-v3"
+  friendly_name: "Voice Satellite v3"
+
+packages:
+  base:          !include packages/00_base.yaml
+  device:        !include packages/10_device.yaml
+  network:       !include packages/20_network.yaml
+  audio_input:   !include packages/30_audio_input.yaml
+  audio_output:  !include packages/31_audio_output.yaml
+  voice_assist:  !include packages/40_voice_assist.yaml
+  wake_words:    !include packages/41_wake_words.yaml
+  led_ring:      !include packages/50_led_ring.yaml
+  buttons:       !include packages/60_buttons.yaml
+  diagnostics:   !include packages/70_diagnostics.yaml
+  state_machine: !include packages/80_state_machine.yaml

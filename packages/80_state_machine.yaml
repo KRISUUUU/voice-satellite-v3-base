@@ -1,0 +1,65 @@
+# ──────────────────────────────────────────────────────────────
+# 80_state_machine.yaml – central voice state + transition scripts
+# ──────────────────────────────────────────────────────────────
+#
+# State values (see include/voice_state.h):
+#   0 = BOOTING        4 = PROCESSING
+#   1 = DISCONNECTED   5 = RESPONDING
+#   2 = IDLE           6 = MUTED
+#   3 = LISTENING      7 = ERROR
+#
+# All state changes MUST go through the set_voice_state script.
+# LED rendering and UX reactions read current_voice_state only.
+# ──────────────────────────────────────────────────────────────
+
+globals:
+  - id: current_voice_state
+    type: int
+    restore_value: no
+    initial_value: "0"
+
+script:
+  # ── Central state transition ──────────────────────────────
+  - id: set_voice_state
+    parameters:
+      state: int
+    then:
+      - lambda: |-
+          if (id(current_voice_state) != state) {
+            ESP_LOGI("voice", "State: %s -> %s",
+              voice_satellite::to_string(
+                static_cast<voice_satellite::VoiceState>(id(current_voice_state))),
+              voice_satellite::to_string(
+                static_cast<voice_satellite::VoiceState>(state)));
+            id(current_voice_state) = state;
+          }
+
+  # ── Re-arm after successful pipeline end ──────────────────
+  - id: handle_pipeline_end
+    mode: restart
+    then:
+      - script.execute:
+          id: set_voice_state
+          state: 2  # IDLE
+      - if:
+          condition:
+            switch.is_off: mute_switch
+          then:
+            - micro_wake_word.start:
+
+  # ── Error recovery: ERROR → 3 s delay → IDLE + re-arm ────
+  - id: handle_error_recovery
+    mode: restart
+    then:
+      - script.execute:
+          id: set_voice_state
+          state: 7  # ERROR
+      - delay: 3s
+      - script.execute:
+          id: set_voice_state
+          state: 2  # IDLE
+      - if:
+          condition:
+            switch.is_off: mute_switch
+          then:
+            - micro_wake_word.start:
